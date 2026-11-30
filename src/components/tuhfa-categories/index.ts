@@ -1,34 +1,32 @@
-import { css, html, LitElement } from 'lit';
-import { property } from 'lit/decorators.js';
-import { base } from '../../shared/styles';
-import { localizedString } from '../../shared/salla';
+import { css, html, nothing } from 'lit';
+import { Smart } from '../../shared/ui';
+import { L, opt, num, bool, list, t } from '../../shared/salla';
+import { icon } from '../../shared/icons';
 
-interface Tile { image?: string; title?: unknown; caption?: unknown; link?: string }
-/** Editorial category tiles: asymmetric luxury grid, slow zoom + reveal on hover/focus. */
-export default class TuhfaCategories extends LitElement {
-  @property({ type: Object }) config?: { title?: unknown; subtitle?: unknown; tiles?: Tile[]; color?: string };
-
-  static styles = [base, css`
-    .g { display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); grid-auto-rows: clamp(150px, 20vw, 240px); }
-    .g a:nth-child(6n+1) { grid-column: span 2; grid-row: span 2; } .g a:nth-child(6n+4) { grid-column: span 2; }
-    @media (max-width: 760px) { .g { grid-template-columns: 1fr 1fr; } .g a:nth-child(6n+4) { grid-column: span 2; } }
-    a { position: relative; overflow: hidden; border-radius: 22px; color: #fff; text-decoration: none; background: #0f0c18; isolation: isolate; }
-    img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2,.7,.2,1); z-index: -1; }
-    a::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #0f0c18e6, transparent 60%); z-index: -1; transition: opacity .5s; }
-    a:hover img, a:focus-visible img { transform: scale(1.1); }
-    .cap { position: absolute; inset: auto 0 0; padding: 18px; display: grid; gap: 4px; }
-    .cap b { font-size: clamp(16px, 2vw, 24px); } .cap small { opacity: 0; transform: translateY(8px); transition: all .5s; color: #f5d68a; }
-    a:hover .cap small, a:focus-visible .cap small { opacity: 1; transform: none; }
-    .line { width: 0; height: 2px; background: var(--tf-accent); transition: width .5s; } a:hover .line, a:focus-visible .line { width: 48px; }
+type R = Record<string, unknown>;
+/** Editorial category tiles: asymmetric mosaic, even grid or swipe rail; text at the bottom or centre; hover zoom and a «shop» arrow. */
+export default class TuhfaCategories extends Smart {
+  static styles = [Smart.base, css`
+    .mo { display: grid; grid-template-columns: 1.3fr 1fr 1fr; grid-auto-rows: var(--th); gap: var(--gap); }
+    .mo .tl:nth-child(5n + 1) { grid-row: span 2; }
+    @media (max-width: 860px) { .mo { grid-template-columns: 1fr 1fr; grid-auto-rows: calc(var(--th) * .7); } .mo .tl:nth-child(5n + 1) { grid-row: span 1; grid-column: span 2; } }
+    .eq { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--gap); } .eq .tl { height: var(--th); }
+    @media (max-width: 860px) { .eq { grid-template-columns: 1fr 1fr; } .eq .tl { height: calc(var(--th) * .7); } }
+    .rail .tl { height: var(--th); }
+    .tl { position: relative; display: block; overflow: hidden; border-radius: var(--r); color: #fff; text-decoration: none; box-shadow: var(--sh); background: #8882; isolation: isolate; }
+    .tl img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .8s cubic-bezier(.2,.7,.2,1); } .tl:hover img { transform: scale(1.07); }
+    .tl::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, #000a, transparent 60%); } .tp-center .tl::after { background: #0006; }
+    .cap { position: absolute; inset: auto 0 0; padding: 18px; display: flex; justify-content: space-between; align-items: end; gap: 10px; } .tp-center .cap { inset: 0; display: grid; place-content: center; text-align: center; }
+    .cap b { display: block; font-size: clamp(17px, 2vw, 24px); font-weight: 800; } .cap small { opacity: .85; font-size: 13px; }
+    .go { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #111; flex: none; opacity: 0; transform: translateY(8px); transition: all .35s; }
+    .go svg { transform: scaleX(-1); } :host-context([dir='ltr']) .go svg { transform: none; } .tl:hover .go, .tl:focus-visible .go { opacity: 1; transform: none; } .tp-center .go { display: none; }
+    @media (hover: none) { .go { opacity: 1; transform: none; } }
+    @media (max-width: 860px) { .go { display: none; } .cap { padding: 12px; } }
   `];
-
   render() {
-    const c = this.config ?? {}; const T = (c.tiles ?? []).filter((t) => t?.image);
-    return html`<section style=${c.color ? `--tf-custom:${c.color}` : ''}><div class="wrap">
-      ${localizedString(c.title) ? html`<span class="eyebrow">✦ تسوّق حسب القسم</span><h2 class="title">${localizedString(c.title)}</h2>` : ''}${localizedString(c.subtitle) ? html`<p class="sub">${localizedString(c.subtitle)}</p>` : ''}
-      ${T.length ? html`<div class="g">${T.map((t) => html`<a href=${t.link || '#'}><img src=${t.image!} alt=${localizedString(t.title)} loading="lazy" />
-        <span class="cap"><span class="line"></span><b>${localizedString(t.title)}</b>${localizedString(t.caption) ? html`<small>${localizedString(t.caption)} ←</small>` : ''}</span></a>`)}</div>`
-        : html`<p class="sub">أضف صور الأقسام من إعدادات العنصر.</p>`}
-    </div></section>`;
+    const c = this.c; const ts = list<R>(c.tiles).filter((x) => x.image || L(x.title)); if (!ts.length) return this.hints([t('أضف أقساماً بصورها.', 'Add category tiles.')]) || nothing;
+    const lay = opt(c.layout, 'mosaic'); const cls = lay === 'grid' ? 'eq' : lay === 'rail' ? 'rail' : 'mo';
+    return this.shell(html`<div class=${`tp-${opt(c.text_pos, 'bottom')}`}><div class=${cls} style=${`--th:${num(c.tile_h, 260)}px;--cols:4;--mcols:2`}>${ts.map((x) => html`<a class="tl" href=${String(x.link || '/')}>
+      ${x.image ? html`<img src=${String(x.image)} alt="" loading="lazy" />` : ''}<span class="cap"><span><b>${L(x.title)}</b>${L(x.sub) ? html`<small>${L(x.sub)}</small>` : ''}</span>${bool(c.arrow, true) ? html`<span class="go">${icon('arrow', 18)}</span>` : ''}</span></a>`)}</div></div>`);
   }
 }
