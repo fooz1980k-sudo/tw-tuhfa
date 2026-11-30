@@ -23,13 +23,13 @@ Upload the images in this folder (no added text or logos, per Salla rule 4.9). P
 ## 03-tuhfa-countdown-1600x1200.jpg
 - AR title: عرض بعدّاد
 - EN title: Offer banner with a live countdown (daily to midnight, a fixed date, or N hours per visitor), one-tap coupon copy/apply, and auto-hide when the offer ends
-- AR desc: استخدم الكود قبل انتهاء الوقت — يعمل على الكمبيوتر والجوال وكل نصوصه وصوره قابلة للتعديل.
+- AR desc: مثال: اكتب تفاصيل العرض والكود هنا — يعمل على الكمبيوتر والجوال وكل نصوصه وصوره قابلة للتعديل.
 - EN desc: Offer banner with a live countdown (daily to midnight, a fixed date, or N hours per visitor), one-tap coupon copy/apply, and auto-hide when the offer ends.
 
 ## 04-tuhfa-numbers-1600x1200.jpg
 - AR title: أرقام حيّة
 - EN title: Animated numbers that count up when scrolled into view
-- AR desc: أرقام متجرنا (عدّلها لتطابق أرقام متجرك الفعلية) — يعمل على الكمبيوتر والجوال وكل نصوصه وصوره قابلة للتعديل.
+- AR desc: مثال: أرقام متجرك تظهر هنا، اكتبها من الإعدادات — يعمل على الكمبيوتر والجوال وكل نصوصه وصوره قابلة للتعديل.
 - EN desc: Animated numbers that count up when scrolled into view: cards, one line with dividers, or big figures; prefix/suffix and decimals.
 
 ## 05-tuhfa-compare-1600x1200.jpg
